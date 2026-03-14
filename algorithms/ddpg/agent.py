@@ -84,3 +84,22 @@ class DDPG:
             )
 
         return actor_loss.item(), critic_loss.item()
+
+    def save(self, filename):
+
+        torch.save({
+            "actor": self.actor.state_dict(),
+            "critic": self.critic.state_dict(),
+            "actor_target": self.actor_target.state_dict(),
+            "critic_target": self.critic_target.state_dict(),
+        }, filename)
+
+
+    def load(self, filename):
+
+        checkpoint = torch.load(filename)
+
+        self.actor.load_state_dict(checkpoint["actor"])
+        self.critic.load_state_dict(checkpoint["critic"])
+        self.actor_target.load_state_dict(checkpoint["actor_target"])
+        self.critic_target.load_state_dict(checkpoint["critic_target"])
