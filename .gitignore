@@ -8,3 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+models/
+*.pt
+*.pth
+logs/
+videos/
+*.mp4

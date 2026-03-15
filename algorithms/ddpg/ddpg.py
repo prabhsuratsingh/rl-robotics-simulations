@@ -1,8 +1,8 @@
 import torch
 import torch.nn.functional as F
 
-from algorithms.ddpg.networks import Actor, Critic
-
+from networks.actor import Actor
+from networks.critic import Critic
 
 class DDPG:
 
