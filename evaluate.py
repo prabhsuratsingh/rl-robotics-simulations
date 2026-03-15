@@ -1,38 +1,77 @@
-from algorithms.ddpg.agent import DDPG
+import argparse
+import gymnasium as gym
+
 from utils.video import make_record_env
 
 
-env_name = "HalfCheetah-v4"
+def make_agent(algo, state_dim, action_dim, max_action):
 
-env = make_record_env(env_name)
+    if algo == "ddpg":
+        from algorithms.ddpg.ddpg import DDPG
+        return DDPG(state_dim, action_dim, max_action)
 
-state_dim = env.observation_space.shape[0]
-action_dim = env.action_space.shape[0]
-max_action = float(env.action_space.high[0])
+    # elif algo == "td3":
+    #     from algorithms.td3.td3 import TD3
+    #     return TD3(state_dim, action_dim, max_action)
 
-agent = DDPG(state_dim, action_dim, max_action)
+    else:
+        raise ValueError(f"{algo} not supported")
 
-agent.load("models/ddpg_ep500.pt")
 
-episodes = 5
+def parse_args():
 
-for ep in range(episodes):
+    parser = argparse.ArgumentParser(description="RL Evaluation")
 
-    state, _ = env.reset()
-    done = False
-    total_reward = 0
+    parser.add_argument("--algo", type=str, default="ddpg")
+    parser.add_argument("--env", type=str, default="HalfCheetah-v4")
 
-    while not done:
+    parser.add_argument("--model", type=str, required=True)
 
-        action = agent.select_action(state)
+    parser.add_argument("--episodes", type=int, default=5)
 
-        next_state, reward, terminated, truncated, _ = env.step(action)
+    parser.add_argument("--record", action="store_true")
 
-        done = terminated or truncated
+    return parser.parse_args()
 
-        state = next_state
-        total_reward += reward
 
-    print(f"Episode {ep} reward:", total_reward)
+def main():
 
-env.close()
+    args = parse_args()
+
+    if args.record:
+        env = make_record_env(args.env)
+    else:
+        env = gym.make(args.env)
+
+    state_dim = env.observation_space.shape[0]
+    action_dim = env.action_space.shape[0]
+    max_action = float(env.action_space.high[0])
+
+    agent = make_agent(args.algo, state_dim, action_dim, max_action)
+
+    agent.load(args.model)
+
+    for ep in range(args.episodes):
+
+        state, _ = env.reset()
+        done = False
+        total_reward = 0
+
+        while not done:
+
+            action = agent.select_action(state)
+
+            next_state, reward, terminated, truncated, _ = env.step(action)
+
+            done = terminated or truncated
+
+            state = next_state
+            total_reward += reward
+
+        print(f"Episode {ep} reward: {total_reward}")
+
+    env.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,66 +1,75 @@
+import argparse
+import os
 import gymnasium as gym
 import numpy as np
-from tqdm import tqdm
-import os
 
-from algorithms.ddpg.agent import DDPG
-from algorithms.ddpg.replay_buffer import ReplayBuffer
+from buffers.replay_buffer import ReplayBuffer
+from trainers.off_policy_trainer import OffPolicyTrainer
 from utils.logger import Logger
 
-os.makedirs("models", exist_ok=True)
 
-env = gym.make("HalfCheetah-v5")
+def make_agent(algo, state_dim, action_dim, max_action):
 
-state_dim = env.observation_space.shape[0]
-action_dim = env.action_space.shape[0]
-max_action = float(env.action_space.high[0])
+    if algo == "ddpg":
+        from algorithms.ddpg.ddpg import DDPG
+        return DDPG(state_dim, action_dim, max_action)
 
-agent = DDPG(state_dim, action_dim, max_action)
+    # elif algo == "td3":
+    #     from algorithms.td3.td3 import TD3
+    #     return TD3(state_dim, action_dim, max_action)
 
-replay_buffer = ReplayBuffer(state_dim, action_dim)
+    else:
+        raise ValueError(f"Algorithm {algo} not supported")
 
-logger = Logger()
 
-episodes = 500
-batch_size = 256
+def parse_args():
 
-total_steps = 0
+    parser = argparse.ArgumentParser(description="RL Training")
 
-for episode in tqdm(range(episodes)):
+    parser.add_argument("--algo", type=str, default="ddpg")
+    parser.add_argument("--env", type=str, default="HalfCheetah-v4")
 
-    state, _ = env.reset()
-    done = False
-    episode_reward = 0
+    parser.add_argument("--episodes", type=int, default=500)
+    parser.add_argument("--batch_size", type=int, default=256)
 
-    while not done:
+    parser.add_argument("--buffer_size", type=int, default=int(1e6))
 
-        action = agent.select_action(state)
+    parser.add_argument("--save_freq", type=int, default=50)
 
-        action = (
-            action
-            + np.random.normal(0, 0.1, size=action_dim)
-        ).clip(-max_action, max_action)
+    parser.add_argument("--seed", type=int, default=0)
 
-        next_state, reward, terminated, truncated, _ = env.step(action)
+    return parser.parse_args()
 
-        done = terminated or truncated
 
-        replay_buffer.add(state, action, reward, next_state, float(done))
+def main():
 
-        state = next_state
-        episode_reward += reward
+    args = parse_args()
 
-        total_steps += 1
+    os.makedirs("models", exist_ok=True)
 
-        if replay_buffer.size > batch_size:
+    env = gym.make(args.env)
 
-            actor_loss, critic_loss = agent.train(replay_buffer, batch_size)
+    state_dim = env.observation_space.shape[0]
+    action_dim = env.action_space.shape[0]
+    max_action = float(env.action_space.high[0])
 
-            logger.log("loss/actor", actor_loss, total_steps)
-            logger.log("loss/critic", critic_loss, total_steps)
-    
-    logger.log("reward/episode", episode_reward, episode)
-    if episode % 50 == 0:
-        agent.save(f"models/ddpg_ep{episode}.pt")
+    agent = make_agent(args.algo, state_dim, action_dim, max_action)
 
-print("Training Finished")
+    buffer = ReplayBuffer(state_dim, action_dim, args.buffer_size)
+
+    logger = Logger(log_dir=f"logs/{args.algo}_{args.env}")
+
+    trainer = OffPolicyTrainer(env, agent, buffer, logger)
+
+    trainer.train(
+        episodes=args.episodes,
+        batch_size=args.batch_size
+    )
+
+    agent.save(f"models/{args.algo}_final.pt")
+
+    print("Training finished")
+
+
+if __name__ == "__main__":
+    main()
