@@ -10,9 +10,9 @@ def make_agent(algo, state_dim, action_dim, max_action):
         from algorithms.ddpg.ddpg import DDPG
         return DDPG(state_dim, action_dim, max_action)
 
-    # elif algo == "td3":
-    #     from algorithms.td3.td3 import TD3
-    #     return TD3(state_dim, action_dim, max_action)
+    elif algo == "td3":
+        from algorithms.td3.td3 import TD3
+        return TD3(state_dim, action_dim, max_action)
 
     else:
         raise ValueError(f"{algo} not supported")
@@ -23,7 +23,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="RL Evaluation")
 
     parser.add_argument("--algo", type=str, default="ddpg")
-    parser.add_argument("--env", type=str, default="HalfCheetah-v4")
+    parser.add_argument("--env", type=str, default="HalfCheetah-v5")
 
     parser.add_argument("--model", type=str, required=True)
 
