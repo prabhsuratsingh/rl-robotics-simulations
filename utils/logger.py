@@ -5,7 +5,7 @@ class Logger:
 
     def __init__(self, log_dir="logs/ddpg"):
 
-        self.writer = SummaryWriter(log_dir)
+        self.writer = SummaryWriter(log_dir, flush_secs=10)
 
     def log(self, key, value, step):
 
@@ -13,4 +13,5 @@ class Logger:
 
     def close(self):
 
+        self.writer.flush()
         self.writer.close()
