@@ -1,25 +1,14 @@
 import argparse
 import os
 import gymnasium as gym
-import numpy as np
 
 from buffers.replay_buffer import ReplayBuffer
+from buffers.rollout_buffer import RolloutBuffer
 from trainers.off_policy_trainer import OffPolicyTrainer
+from trainers.on_policy_trainer import OnPolicyTrainer
 from utils.logger import Logger
-
-
-def make_agent(algo, state_dim, action_dim, max_action):
-
-    if algo == "ddpg":
-        from algorithms.ddpg.ddpg import DDPG
-        return DDPG(state_dim, action_dim, max_action)
-
-    elif algo == "td3":
-        from algorithms.td3.td3 import TD3
-        return TD3(state_dim, action_dim, max_action)
-
-    else:
-        raise ValueError(f"Algorithm {algo} not supported")
+import algorithms
+from algorithms.registry import make_agent
 
 
 def parse_args():
@@ -55,16 +44,18 @@ def main():
 
     agent = make_agent(args.algo, state_dim, action_dim, max_action)
 
-    buffer = ReplayBuffer(state_dim, action_dim, args.buffer_size)
 
     logger = Logger(log_dir=f"logs/{args.algo}_{args.env}")
 
-    trainer = OffPolicyTrainer(env, agent, buffer, logger)
+    if agent.is_off_policy:
+        buffer = ReplayBuffer(state_dim, action_dim, args.buffer_size)
+        trainer = OffPolicyTrainer(env, agent, buffer, logger)
+        trainer.train(episodes=args.episodes, batch_size=args.batch_size)
+    else:
+        buffer = RolloutBuffer()
+        trainer = OnPolicyTrainer(env, agent, buffer, logger)
+        trainer.train(episodes=args.episodes)
 
-    trainer.train(
-        episodes=args.episodes,
-        batch_size=args.batch_size
-    )
 
     logger.close()
     

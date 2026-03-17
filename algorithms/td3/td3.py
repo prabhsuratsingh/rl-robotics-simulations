@@ -2,10 +2,12 @@ import torch
 import torch.nn.functional as F
 
 from algorithms.base_agent import BaseAgent
+from algorithms.registry import register
 from networks.actor import Actor
 from networks.critic import Critic
 
 
+@register("td3")
 class TD3(BaseAgent):
 
     def __init__(self, state_dim, action_dim, max_action):

@@ -1,6 +1,8 @@
 import abc
 
 class BaseAgent(abc.ABC):
+    def __init__(self):
+        self.is_off_policy = True
 
     @abc.abstractmethod
     def select_action(self, state):

@@ -1,9 +1,11 @@
 import torch
 import torch.nn.functional as F
 
+from algorithms.registry import register
 from networks.actor import Actor
 from networks.critic import Critic
 
+@register("ddpg")
 class DDPG:
 
     def __init__(self, state_dim, action_dim, max_action):

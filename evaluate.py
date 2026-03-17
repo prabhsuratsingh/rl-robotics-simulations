@@ -2,20 +2,7 @@ import argparse
 import gymnasium as gym
 
 from utils.video import make_record_env
-
-
-def make_agent(algo, state_dim, action_dim, max_action):
-
-    if algo == "ddpg":
-        from algorithms.ddpg.ddpg import DDPG
-        return DDPG(state_dim, action_dim, max_action)
-
-    elif algo == "td3":
-        from algorithms.td3.td3 import TD3
-        return TD3(state_dim, action_dim, max_action)
-
-    else:
-        raise ValueError(f"{algo} not supported")
+from algorithms.registry import make_agent
 
 
 def parse_args():
@@ -59,7 +46,7 @@ def main():
 
         while not done:
 
-            action = agent.select_action(state)
+            action, _, _ = agent.select_action(state)
 
             next_state, reward, terminated, truncated, _ = env.step(action)
 
