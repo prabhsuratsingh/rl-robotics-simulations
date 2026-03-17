@@ -1,4 +1,5 @@
 from tqdm import tqdm
+import numpy as  np
 
 class OnPolicyTrainer:
 
@@ -20,6 +21,7 @@ class OnPolicyTrainer:
             while not done:
 
                 action, log_prob, value = self.agent.select_action(state)
+                action = np.clip(action, -1, 1)
 
                 next_state, reward, terminated, truncated, _ = self.env.step(action)
 
