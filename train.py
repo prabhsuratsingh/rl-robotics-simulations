@@ -59,7 +59,7 @@ def main():
 
     logger.close()
     
-    agent.save(f"models/{args.algo}_final.pt")
+    agent.save(f"models/{args.algo}_{args.env}_final.pt")
 
     print("Training finished")
 
