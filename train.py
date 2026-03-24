@@ -7,8 +7,9 @@ from buffers.rollout_buffer import RolloutBuffer
 from trainers.off_policy_trainer import OffPolicyTrainer
 from trainers.on_policy_trainer import OnPolicyTrainer
 from utils.logger import Logger
-import algorithms
 from algorithms.registry import make_agent
+from envs.vector_env import make_vector_env
+
 
 
 def parse_args():
@@ -26,6 +27,7 @@ def parse_args():
     parser.add_argument("--save_freq", type=int, default=50)
 
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--num_envs", type=int, default=1)
 
     return parser.parse_args()
 
@@ -36,7 +38,12 @@ def main():
 
     os.makedirs("models", exist_ok=True)
 
-    env = gym.make(args.env)
+    # env = gym.make(args.env)
+
+    if args.num_envs > 1:
+        env = make_vector_env(args.env, args.num_envs)
+    else:
+        env = gym.make(args.env)
 
     state_dim = env.observation_space.shape[0]
     action_dim = env.action_space.shape[0]

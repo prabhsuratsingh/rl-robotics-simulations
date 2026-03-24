@@ -11,6 +11,7 @@ from networks.critic import Critic
 class TD3(BaseAgent):
 
     def __init__(self, state_dim, action_dim, max_action):
+        self.is_off_policy = True
 
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

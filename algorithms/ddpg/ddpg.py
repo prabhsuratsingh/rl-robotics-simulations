@@ -9,6 +9,7 @@ from networks.critic import Critic
 class DDPG:
 
     def __init__(self, state_dim, action_dim, max_action):
+        self.is_off_policy = True
 
         self.actor = Actor(state_dim, action_dim, max_action)
         self.actor_target = Actor(state_dim, action_dim, max_action)
